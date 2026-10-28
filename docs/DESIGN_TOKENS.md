@@ -208,6 +208,22 @@ and `--brand-credit-url-size` (22 design px at 65% opacity) separated by
 from clipping it. The block is absolutely positioned so it never moves the
 centred mark+wordmark group.
 
+## Content footer chrome
+
+The footer row carries the remote legend, the wall clock and the attribution
+credit. The credit keeps the low-emphasis `--credit-font-size` (18 design px,
+60% opacity); the clock sits one step above it so the time reads first at 3 m
+without becoming a control (ADR 039).
+
+| Token | Value | Used by |
+|---|---|---|
+| `--credit-font-size` | `calc(18 * var(--u))` | `CopyrightFooter` |
+| `--clock-font-size` | `calc(20 * var(--u))` | `Clock` (footer + player overlay) |
+
+The player overlay clock reuses `--clock-font-size` over video and sizes its
+AM/PM box with `em` (`0.62em`), since the overlay has no theme surface behind
+it.
+
 ## Remote color-key dots
 
 Physical remote colour keys keep their button colours regardless of theme.

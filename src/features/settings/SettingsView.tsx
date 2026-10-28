@@ -1,10 +1,10 @@
 import React, { Suspense, useState } from 'react';
 import { useSettingsStore } from '../../app/settingsStore.ts';
 import { FocusZone, useFocusable } from '../../shared/focus/index.ts';
-import { Button, Card, TextField } from '../../shared/ui/index.ts';
+import { Button, Card, Clock, TextField } from '../../shared/ui/index.ts';
 import { Icon } from '../../shared/icons/index.ts';
 import { useDesignPx } from '../../shared/utils/designPx.ts';
-import { Playlist, PROXY_PRESETS } from '../../domain/types.ts';
+import { Playlist, PROXY_PRESETS, type ClockHourCycle } from '../../domain/types.ts';
 import { PRODUCT_COPYRIGHT, PRODUCT_NAME, PRODUCT_REPOSITORY, PRODUCT_VERSION } from '../../shared/product.ts';
 import { db, savePlaylist } from '../../services/storage/db.ts';
 import { EpgFirstRunBanner } from './epg/EpgFirstRunBanner.tsx';
@@ -14,6 +14,15 @@ import { EpgFirstRunBanner } from './epg/EpgFirstRunBanner.tsx';
 const PlaylistEpgPanel = React.lazy(() =>
   import('./epg/PlaylistEpgPanel.tsx').then((module) => ({ default: module.PlaylistEpgPanel }))
 );
+
+/**
+ * Clock hour cycles, in the order they appear in the Appearance panel. 12-hour
+ * stays first because it is the default (ADR 039).
+ */
+const CLOCK_CYCLE_OPTIONS: ReadonlyArray<{ id: ClockHourCycle; label: string }> = [
+  { id: '12', label: '12-hour (AM/PM)' },
+  { id: '24', label: '24-hour' },
+];
 
 export interface SettingsViewProps {
   playlists: Playlist[];
@@ -193,6 +202,45 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 >
                   {settings.showRemoteHints ? 'Remote Hints Shown' : 'Remote Hints Hidden'}
                 </Button>
+              </div>
+              </FocusZone>
+            </Card>
+
+            <Card variant="filled" isInteractive={false} className="p-6 flex flex-col gap-4">
+              <FocusZone focusKey="SETTINGS_SECTION_CLOCK" ownsChildren className="flex flex-col gap-4">
+              <div className="flex items-start justify-between gap-6">
+                <div className="flex flex-col gap-2">
+                  <h3 className="font-bold text-lg">Clock Format</h3>
+                  <p className="text-xs text-[var(--md-sys-color-outline)]">
+                    Applies to the clock in the content footer and the clock shown alongside the
+                    player controls. 12-hour keeps AM/PM; 24-hour drops the period entirely.
+                  </p>
+                </div>
+                {/* Live sample of the selected format; inert, never a D-pad stop. */}
+                <span className="shrink-0 flex items-center gap-3 rounded-xl bg-[var(--md-sys-color-surface-container-high)] px-4 py-2">
+                  <span className="text-[0.625rem] font-bold uppercase tracking-wide text-[var(--md-sys-color-outline)]">
+                    Preview
+                  </span>
+                  <Clock
+                    hourCycle={settings.clockHourCycle}
+                    testId="settings-clock-preview"
+                    className="font-semibold leading-none text-[length:var(--clock-font-size)] text-[var(--md-sys-color-on-surface)]"
+                    dayPeriodClassName="font-semibold text-[length:0.62em] text-[var(--md-sys-color-on-surface-variant)]"
+                  />
+                </span>
+              </div>
+              <div className="flex flex-wrap items-center gap-3">
+                {CLOCK_CYCLE_OPTIONS.map((option) => (
+                  <Button
+                    key={option.id}
+                    variant="tonal"
+                    selected={settings.clockHourCycle === option.id}
+                    onClick={() => updateSettings({ clockHourCycle: option.id })}
+                    className="!px-4 !py-2 text-xs"
+                  >
+                    {option.label}
+                  </Button>
+                ))}
               </div>
               </FocusZone>
             </Card>

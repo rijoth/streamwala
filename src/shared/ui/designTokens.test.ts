@@ -318,6 +318,7 @@ describe('design-px unit', () => {
     '--brand-credit-url-size',
     '--brand-credit-gap',
     '--credit-font-size',
+    '--clock-font-size',
     '--md-shape-xs',
     '--md-shape-sm',
     '--md-shape-md',

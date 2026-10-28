@@ -1,12 +1,15 @@
 import React from 'react';
 import { FocusZone } from '../../shared/focus/index.ts';
-import { Button } from '../../shared/ui/index.ts';
+import { Button, Clock } from '../../shared/ui/index.ts';
 import { Icon } from '../../shared/icons/index.ts';
+import type { ClockHourCycle } from '../../domain/types.ts';
 import { PlayerStats, TrackItem } from '../../services/player/PlayerEngine.ts';
 
 export interface PlayerControlsOverlayProps {
   isVisible: boolean;
   isPlaying: boolean;
+  /** Hour cycle picked in Settings → Appearance → Clock Format. */
+  clockHourCycle: ClockHourCycle;
   aspectRatio: string;
   onTogglePlay: () => void;
   onToggleMiniChannelList: () => void;
@@ -26,6 +29,7 @@ export interface PlayerControlsOverlayProps {
 export const PlayerControlsOverlay: React.FC<PlayerControlsOverlayProps> = ({
   isVisible,
   isPlaying,
+  clockHourCycle,
   aspectRatio,
   onTogglePlay,
   onToggleMiniChannelList,
@@ -40,6 +44,25 @@ export const PlayerControlsOverlay: React.FC<PlayerControlsOverlayProps> = ({
 
   return (
     <div className="fixed inset-0 z-40 flex flex-col justify-end p-10 bg-gradient-to-t from-black/90 via-black/30 to-transparent pointer-events-auto animate-fade-in">
+      {/* Wall clock. Lives inside this overlay, so it exists exactly while the
+          pause/play chrome is up and disappears with it (ADR 039) — never over
+          a playing channel, and never when the mini channel list owns the
+          screen. Anchored to the overscan-safe corner with its own contrast
+          plate, because the overlay's gradient only covers the bottom. */}
+      <div
+        data-testid="player-clock"
+        className="absolute top-[var(--tv-safe-y)] right-[var(--tv-safe-x)] flex items-center gap-3
+          rounded-2xl border border-white/10 bg-black/60 px-5 py-2.5 backdrop-blur-md pointer-events-none"
+      >
+        <Icon name="schedule" size={20} className="text-white/60" />
+        <Clock
+          hourCycle={clockHourCycle}
+          testId="player-clock-time"
+          className="font-semibold leading-none text-[length:var(--clock-font-size)] text-white/90"
+          dayPeriodClassName="font-semibold text-[length:0.62em] text-white/50"
+        />
+      </div>
+
       <FocusZone className="flex flex-col gap-6 max-w-4xl mx-auto w-full">
         {/* Main Controls Row */}
         <div className="flex items-center justify-center gap-4">

@@ -27,6 +27,7 @@ const CONTROL_KEYS = [
   'SETTINGS_SECTION_THEME',
   'SETTINGS_SECTION_SAFE_AREA',
   'SETTINGS_SECTION_HINTS',
+  'SETTINGS_SECTION_CLOCK',
   'SETTINGS_SECTION_SCALE',
 ];
 
@@ -110,6 +111,20 @@ describe('SettingsView D-pad reachability (BUG-020)', () => {
 
     await waitFor(() => expect(useSettingsStore.getState().settings.uiScale).toBe(0.6));
     expect(document.documentElement.style.getPropertyValue('--ui-scale')).toBe('0.6');
+  });
+
+  it('defaults to a 12-hour clock and switches to 24-hour from Appearance', async () => {
+    renderSettings();
+
+    expect(useSettingsStore.getState().settings.clockHourCycle).toBe('12');
+    await userEvent.click(screen.getByRole('button', { name: '12-hour (AM/PM)' }));
+    expect(useSettingsStore.getState().settings.clockHourCycle).toBe('12');
+
+    await userEvent.click(screen.getByRole('button', { name: '24-hour' }));
+
+    await waitFor(() => expect(useSettingsStore.getState().settings.clockHourCycle).toBe('24'));
+    // The preview follows the choice: 24-hour drops the day period completely.
+    expect(screen.getByTestId('settings-clock-preview')).not.toHaveTextContent(/AM|PM/);
   });
 
   it('shows the author credit and full repository URL in the About tab', async () => {

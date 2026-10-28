@@ -170,6 +170,9 @@
   /* Attribution credit in the content footer. Secondary and low-emphasis, but
      still 18-20 design px so it stays legible at 3 metres. */
   --credit-font-size: calc(18 * var(--u));
+  /* Wall clock in the content footer, one step above the credit so the time
+     reads first at 3 metres while staying passive chrome (ADR 039). */
+  --clock-font-size: calc(20 * var(--u));
 
   /* Remote color-key dots (physical remote button colours, theme-independent) */
   --streamwala-color-key-red: #ef4444;

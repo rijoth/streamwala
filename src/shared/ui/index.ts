@@ -8,6 +8,7 @@ export * from './TextField.tsx';
 export * from './VirtualKeyboard.tsx';
 export * from './NavigationRail.tsx';
 export * from './RemoteHintBar.tsx';
+export * from './Clock.tsx';
 export * from './CopyrightFooter.tsx';
 export * from './ContentFooter.tsx';
 export * from './Progress.tsx';

@@ -97,6 +97,15 @@ test('D-pad walks every section of the Appearance panel', async () => {
   await page.keyboard.press('ArrowDown');
   await expectFocusOnControl(page, /Remote Hints/);
 
+  // Clock Format sits between the hint bar and the scale row (ADR 039). Its
+  // live preview is inert, so DOWN must land on the 12-hour tile, not the
+  // preview text.
+  await page.keyboard.press('ArrowDown');
+  await expectFocusOnControl(page, /12-hour/);
+
+  await page.keyboard.press('ArrowRight');
+  await expectFocusOnControl(page, /24-hour/);
+
   await page.keyboard.press('ArrowDown');
   await expectFocusOnControl(page, /60%/);
 

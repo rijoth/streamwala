@@ -128,6 +128,28 @@ describe('App navigation shell', () => {
     expect(footer.className).toContain('justify-end');
   });
 
+  it('renders the wall clock in the content footer and hides it over the player', async () => {
+    await installDemoPlaylist();
+    renderWithProviders(<App />);
+
+    await screen.findByText('Featured Live', undefined, { timeout: 5_000 });
+
+    const footer = screen.getByTestId('content-footer');
+    const clock = screen.getByTestId('clock');
+    expect(footer).toContainElement(clock);
+    // Passive chrome: exactly one clock, never a D-pad stop.
+    expect(screen.getAllByTestId('clock')).toHaveLength(1);
+    expect(clock).not.toHaveAttribute('tabindex');
+    // 12-hour is the default, so a day period is part of the text.
+    expect(clock.textContent).toMatch(/[AP]M/);
+
+    fireEvent.click(screen.getByRole('button', { name: /Watch Now/i }));
+
+    await waitFor(() => expect(screen.getByTestId('player-view')).toBeInTheDocument());
+    // The footer unmounts with <main>; the player owns its own clock instead.
+    expect(screen.queryByTestId('clock')).not.toBeInTheDocument();
+  });
+
   it('tunes a non-favourite channel from Favorites using the full channel list', async () => {
     await installDemoPlaylist();
     renderWithProviders(<App />);

@@ -419,6 +419,7 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
       <PlayerControlsOverlay
         isVisible={showControls}
         isPlaying={playerState.status === 'playing'}
+        clockHourCycle={settings.clockHourCycle}
         aspectRatio={aspectRatio}
         onTogglePlay={() => {
           if (playerState.status === 'playing') playerManagerRef.current?.pause();

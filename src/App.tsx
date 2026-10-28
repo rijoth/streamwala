@@ -409,9 +409,13 @@ export default function App() {
           )}
           </div>
 
-          {/* Color-key legend + attribution share the content footer row. The
-              credit stays visible when the legend is disabled in Settings. */}
-          <ContentFooter showRemoteHints={settings.showRemoteHints} />
+          {/* Color-key legend, wall clock and attribution share the content
+              footer row. The clock and the credit stay visible when the legend
+              is disabled in Settings. */}
+          <ContentFooter
+            showRemoteHints={settings.showRemoteHints}
+            clockHourCycle={settings.clockHourCycle}
+          />
         </main>
       )}
 

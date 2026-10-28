@@ -164,6 +164,9 @@ export interface HistoryEntry {
   position?: number;
 }
 
+/** Hour cycle for the footer and player-overlay clocks. */
+export type ClockHourCycle = '12' | '24';
+
 export interface AppSettings {
   theme: 'dark' | 'amoled' | 'light';
   uiScale: number; // 0.6 to 1.5
@@ -180,6 +183,12 @@ export interface AppSettings {
   channelSwitchSound: boolean;
   /** Show the remote color-key legend in the content footer. */
   showRemoteHints: boolean;
+  /**
+   * Hour cycle for the clock in the content footer and the player controls
+   * overlay. Defaults to 12-hour (AM/PM); 24-hour removes the day period
+   * entirely instead of dimming it.
+   */
+  clockHourCycle: ClockHourCycle;
   /** EPG refresh TTL in hours (default 12). */
   epgTtlHours: number;
   /** EPG retention window in days before/after now. */
@@ -237,6 +246,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   showNerdStats: false,
   channelSwitchSound: true,
   showRemoteHints: true,
+  clockHourCycle: '12',
   epgTtlHours: 12,
   epgRetentionPastDays: 1,
   epgRetentionFutureDays: 3,

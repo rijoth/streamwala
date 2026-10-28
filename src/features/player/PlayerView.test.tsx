@@ -1,6 +1,6 @@
 import React from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { act } from '@testing-library/react';
+import { act, screen } from '@testing-library/react';
 import { renderWithProviders } from '../../test/renderWithProviders.tsx';
 import type { Channel } from '../../domain/types.ts';
 
@@ -102,5 +102,21 @@ describe('PlayerView remote transport keys', () => {
     renderPlayer(onToggleFavorite);
     pressKey({ key: 'Red' });
     expect(onToggleFavorite).toHaveBeenCalledWith('ch1');
+  });
+
+  it('shows the wall clock only while the controls overlay is up', () => {
+    renderPlayer();
+
+    // A playing channel owns the whole screen: no clock, no controls.
+    expect(screen.queryByTestId('player-clock')).not.toBeInTheDocument();
+
+    pressKey({ key: 'ArrowRight' });
+    expect(screen.getByTestId('player-clock')).toBeInTheDocument();
+    expect(screen.getByTestId('player-clock-time')).toBeInTheDocument();
+
+    // While the overlay owns focus, arrows are D-pad navigation, so BACK is
+    // what closes the chrome — and the clock goes with it.
+    pressKey({ key: 'Escape' });
+    expect(screen.queryByTestId('player-clock')).not.toBeInTheDocument();
   });
 });
